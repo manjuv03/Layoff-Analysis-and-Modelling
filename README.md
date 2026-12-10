@@ -14,6 +14,9 @@ This project analyses 876 layoff events from 772 companies in 32 countries, reco
 | `LayOffAnalysis.R` | The same analysis as a plain R script |
 | `Layoffs.csv` | The dataset |
 | `Visualizations/` | Plots from the notebook and the Power BI dashboard |
+| `analysis/layoff_analysis.py` | Extended analysis in Python: 14 new figures, leak-free models, time-based validation |
+| `analysis/results.json`, `analysis/model_comparison.csv` | Numbers behind the extended analysis |
+| `Visualizations/extended/` | Figures from the extended analysis |
 | `LICENSE` | MIT |
 
 ## Dataset
@@ -67,9 +70,61 @@ The largest single events are Meta (11,000 people), Amazon (10,000) and Uber (7,
 
 ![Correlation matrix](Visualizations/coorelation%20matrix.png)
 
+## Extended analysis (Python)
+
+`analysis/layoff_analysis.py` adds new figures and a more careful modelling setup. Run it from the repository root:
+
+```
+pip install -r analysis/requirements.txt
+python analysis/layoff_analysis.py
+```
+
+What changed compared with the R notebook:
+
+- **Missing counts are dropped, not set to 0.** An unknown layoff count is not zero people. One duplicate row is removed, leaving 868 events with complete counts and funding.
+- **Log target.** Event sizes are heavily skewed (median 75, maximum 11,000), so models predict log(people laid off).
+- **No leaked feature.** The `funds_raised + laid_off` feature is gone.
+- **Time-based validation.** The rows are stored newest first, so the notebook's "first 70%" trains on late 2022 and tests on 2020. Here the data is sorted by date, trained on events up to 2 Aug 2022 and tested on the later 261 events. Rolling-origin cross-validation (5 folds) is reported alongside.
+- **Models are compared with and without `percentage_laid_off`**, since that value is only known once the layoff is announced.
+
+### New figures
+
+| Figure | What it shows |
+| --- | --- |
+| `01_monthly_timeline` | People laid off and events per month: the Covid wave in spring 2020 and the November 2022 peak (48,214 people) |
+| `02_industry_country_totals` | Top industries and countries. Transportation, Retail and Consumer lead; the US accounts for 139,989 of the people |
+| `03_industry_quarter_heatmap` | When each industry was hit, by quarter |
+| `04_event_size_distribution` | Log-scale histogram of event sizes and the share of workforce cut |
+| `05_concentration_lorenz` | Lorenz curve: the largest 10% of events make up 60% of all layoffs (Gini 0.70) |
+| `06_top_companies_lollipop` | Top 15 companies |
+| `07_funding_stage` | Event size and depth of cuts by funding stage |
+| `08_funding_vs_layoffs` | Funding against layoffs on log axes, with a fitted line |
+| `09_shutdowns_by_year` | Events where the whole workforce was laid off (36 in total) |
+| `10_clustering_validation` | Elbow plot, silhouette scores and a PCA view of the clusters |
+| `11_model_comparison` | Test and rolling-CV error for each model |
+| `12_best_model_diagnostics` | Predicted against actual, and residuals |
+| `13_permutation_importance` | Which features the model relies on |
+| `14_large_event_classifier` | ROC and precision-recall curves for events of 500+ people |
+
+![Monthly timeline](Visualizations/extended/01_monthly_timeline.png)
+
+![Industry by quarter](Visualizations/extended/03_industry_quarter_heatmap.png)
+
+![Model comparison](Visualizations/extended/11_model_comparison.png)
+
+### Findings
+
+- **The raw correlation hides the real link.** Funds raised and layoffs correlate at only r = 0.17 on raw values because a few huge companies dominate. On log scales the correlation is r = 0.53 (Spearman 0.55), so bigger-funded companies do cut more people.
+- **Clusters.** Silhouette picks k = 3 (score 0.36): 441 small cuts at lightly funded companies (median 38 people), 365 larger cuts at well-funded companies (median 180), and 62 shutdowns where the whole workforce went.
+- **Predicting size is hard.** On the later test events, the best models reach an RMSE of about 0.96 on the log scale against 1.24 for a median baseline, an R² of about 0.34 on the log scale. In practice a prediction is typically off by a factor of 2.6. Random forest, ridge and gradient boosting are within noise of each other.
+- **Funding and stage matter most.** Permutation importance ranks funds raised first, then funding stage, then percentage of workforce cut. Industry and time add almost nothing once those are known.
+- **Large events are easier to flag.** Classifying events of 500+ people (11% of the test set) gives an ROC AUC of 0.86 for both a random forest and logistic regression, with average precision 0.59 against a base rate of 0.11.
+
+Full numbers are in `analysis/results.json` and `analysis/model_comparison.csv`.
+
 ## Notes
 
-The random forest uses every column, including a feature built as `funds_raised + laid_off`, which contains the target. Its scores are therefore optimistic; dropping that feature would give a fairer estimate.
+The random forest uses every column, including a feature built as `funds_raised + laid_off`, which contains the target. Its scores are therefore optimistic. The extended analysis above drops that feature and validates on later events.
 
 ## Authors
 

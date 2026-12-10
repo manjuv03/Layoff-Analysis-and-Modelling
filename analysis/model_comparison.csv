@@ -1,0 +1,9 @@
+features,model,test_rmse_log,test_mae_people,test_median_abs_err_people,test_r2_log,cv_rmse_log_mean,cv_rmse_log_sd
+with pct,Median baseline,1.236,246.13,45.0,-0.096,1.256,0.144
+with pct,Ridge,0.968,225.945,41.679,0.327,0.95,0.079
+with pct,Random forest,0.96,223.803,40.715,0.338,0.947,0.114
+with pct,Gradient boosting,0.967,232.548,43.704,0.328,0.907,0.104
+without pct,Median baseline,1.236,246.13,45.0,-0.096,1.256,0.144
+without pct,Ridge,0.958,220.884,42.554,0.341,1.1,0.265
+without pct,Random forest,0.965,226.818,44.69,0.332,0.984,0.093
+without pct,Gradient boosting,1.004,227.152,43.035,0.276,0.981,0.085

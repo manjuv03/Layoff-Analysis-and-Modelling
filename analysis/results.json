@@ -1,0 +1,170 @@
+{
+  "rows_raw": 876,
+  "duplicates_dropped": 1,
+  "missing_laid_off": 7,
+  "rows_used": 868,
+  "total_laid_off": 189021,
+  "peak_month": {
+    "month": "2022-11-01",
+    "people": 48214
+  },
+  "top_industries": {
+    "Transportation": 25541,
+    "Retail": 24635,
+    "Consumer": 23391,
+    "Finance": 16176,
+    "Real Estate": 13392
+  },
+  "top_countries": {
+    "United States": 139989,
+    "India": 18533,
+    "Brazil": 4963,
+    "Canada": 4034,
+    "Singapore": 3661
+  },
+  "gini": 0.699,
+  "top10pct_events_share": 0.601,
+  "kruskal_stage_vs_size": {
+    "H": 228.06,
+    "p": 1.0768164506698867e-42
+  },
+  "correlations": {
+    "pearson_raw": 0.168,
+    "pearson_log": 0.531,
+    "spearman": 0.545
+  },
+  "shutdown_events": 36,
+  "clustering": {
+    "best_k_by_silhouette": 3,
+    "silhouette": 0.363,
+    "profiles": {
+      "larger cuts, well funded": {
+        "events": 365.0,
+        "median_laid": 180.0,
+        "median_funds": 490.0,
+        "median_pct": 0.14
+      },
+      "small cuts, lightly funded": {
+        "events": 441.0,
+        "median_laid": 38.0,
+        "median_funds": 73.0,
+        "median_pct": 0.18
+      },
+      "shutdowns, lightly funded": {
+        "events": 62.0,
+        "median_laid": 100.0,
+        "median_funds": 25.5,
+        "median_pct": 1.0
+      }
+    }
+  },
+  "split": {
+    "train_until": "2022-08-02",
+    "test_from": "2022-08-02",
+    "n_train": 607,
+    "n_test": 261
+  },
+  "models": [
+    {
+      "features": "with pct",
+      "model": "Median baseline",
+      "test_rmse_log": 1.236,
+      "test_mae_people": 246.13,
+      "test_median_abs_err_people": 45.0,
+      "test_r2_log": -0.096,
+      "cv_rmse_log_mean": 1.256,
+      "cv_rmse_log_sd": 0.144
+    },
+    {
+      "features": "with pct",
+      "model": "Ridge",
+      "test_rmse_log": 0.968,
+      "test_mae_people": 225.945,
+      "test_median_abs_err_people": 41.679,
+      "test_r2_log": 0.327,
+      "cv_rmse_log_mean": 0.95,
+      "cv_rmse_log_sd": 0.079
+    },
+    {
+      "features": "with pct",
+      "model": "Random forest",
+      "test_rmse_log": 0.96,
+      "test_mae_people": 223.803,
+      "test_median_abs_err_people": 40.715,
+      "test_r2_log": 0.338,
+      "cv_rmse_log_mean": 0.947,
+      "cv_rmse_log_sd": 0.114
+    },
+    {
+      "features": "with pct",
+      "model": "Gradient boosting",
+      "test_rmse_log": 0.967,
+      "test_mae_people": 232.548,
+      "test_median_abs_err_people": 43.704,
+      "test_r2_log": 0.328,
+      "cv_rmse_log_mean": 0.907,
+      "cv_rmse_log_sd": 0.104
+    },
+    {
+      "features": "without pct",
+      "model": "Median baseline",
+      "test_rmse_log": 1.236,
+      "test_mae_people": 246.13,
+      "test_median_abs_err_people": 45.0,
+      "test_r2_log": -0.096,
+      "cv_rmse_log_mean": 1.256,
+      "cv_rmse_log_sd": 0.144
+    },
+    {
+      "features": "without pct",
+      "model": "Ridge",
+      "test_rmse_log": 0.958,
+      "test_mae_people": 220.884,
+      "test_median_abs_err_people": 42.554,
+      "test_r2_log": 0.341,
+      "cv_rmse_log_mean": 1.1,
+      "cv_rmse_log_sd": 0.265
+    },
+    {
+      "features": "without pct",
+      "model": "Random forest",
+      "test_rmse_log": 0.965,
+      "test_mae_people": 226.818,
+      "test_median_abs_err_people": 44.69,
+      "test_r2_log": 0.332,
+      "cv_rmse_log_mean": 0.984,
+      "cv_rmse_log_sd": 0.093
+    },
+    {
+      "features": "without pct",
+      "model": "Gradient boosting",
+      "test_rmse_log": 1.004,
+      "test_mae_people": 227.152,
+      "test_median_abs_err_people": 43.035,
+      "test_r2_log": 0.276,
+      "cv_rmse_log_mean": 0.981,
+      "cv_rmse_log_sd": 0.085
+    }
+  ],
+  "best_model": "Random forest",
+  "permutation_importance": {
+    "Industry": -0.0005,
+    "Time (month)": 0.0,
+    "Country": 0.017,
+    "% of workforce cut": 0.1019,
+    "Funding stage": 0.1796,
+    "Funds raised": 0.385
+  },
+  "large_event_classifier": {
+    "threshold": 500,
+    "test_positive_rate": 0.111,
+    "Random forest": {
+      "roc_auc": 0.859,
+      "avg_precision": 0.593
+    },
+    "Logistic regression": {
+      "roc_auc": 0.854,
+      "avg_precision": 0.475
+    }
+  }
+}
